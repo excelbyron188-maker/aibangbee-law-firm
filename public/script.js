@@ -153,11 +153,34 @@ document.getElementById('bookingForm')?.addEventListener('submit',async e=>{
  if(!chosenTime){status.textContent='Please choose a preferred time.';return;}
  const data=Object.fromEntries(new FormData(form).entries());data.privacyConsent=!!form.querySelector('[name=privacyConsent]')?.checked;
  if(data.date<localDate){status.textContent='Please choose a future date.';return;}
- const submit=form.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent='Sending request…';status.textContent='';
+ const submit=form.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent='Preparing WhatsApp…';status.textContent='';
+ // Prepare WhatsApp immediately. A blank tab is opened during the submit gesture
+ // so browser popup blockers are less likely to prevent the redirect after the API call.
+ const consultationDate=new Date(`${data.date}T12:00:00`).toLocaleDateString('en-NG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const whatsappMessage=[
+  'Hello Aibangbee Law Firm, I would like to request a consultation.',
+  '',
+  `Full name: ${data.name}`,
+  `Email: ${data.email}`,
+  `Phone: ${data.phone}`,
+  `Practice area: ${data.practice}`,
+  `Preferred date: ${consultationDate}`,
+  `Preferred time: ${data.time} WAT`,
+  `Additional details: ${data.details?.trim()||'Not provided'}`,
+  '',
+  'Please let me know the next steps. Thank you.'
+ ].join('\n');
+ const whatsappUrl=`https://wa.me/2348023298459?text=${encodeURIComponent(whatsappMessage)}`;
+ const whatsappTab=window.open('about:blank','_blank');
+ let result=null;
  try{
   const response=await fetch('/api/consultations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
-  const result=await response.json();
-  if(!response.ok)throw new Error(result.error||'Unable to submit your request.');
+  result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||`The booking service returned error ${response.status}.`);
+  const messageWithReference=whatsappMessage.replace('Full name:',`Consultation reference: ${result.reference}\nFull name:`);
+  const finalWhatsappUrl=`https://wa.me/2348023298459?text=${encodeURIComponent(messageWithReference)}`;
+  if(whatsappTab&&!whatsappTab.closed)whatsappTab.location.href=finalWhatsappUrl;
+  else window.location.href=finalWhatsappUrl;
   status.classList.add('success');
   status.replaceChildren();
   const confirmation=document.createElement('p');
@@ -179,7 +202,14 @@ document.getElementById('bookingForm')?.addEventListener('submit',async e=>{
   popup.addEventListener('click',ev=>{if(ev.target===popup){popup.remove();closeBooking()}});
   panel.querySelector('button')?.focus();
   form.reset();chosenDate='';chosenTime='';dateField.value='';timeField.value='';timeSlots?.querySelectorAll('[data-time]').forEach(b=>b.classList.remove('selected'));
- }catch(err){status.textContent=err instanceof TypeError?'Connection problem. Your details are still here. Check your connection and try again, or call 0802 329 8459.':(err.message||'We could not send your request. Your details are still here; please try again.');}
+ }catch(err){
+  // Never strand the visitor on about:blank. If the API/database is unavailable,
+  // still route the visitor to WhatsApp with the details they entered.
+  if(whatsappTab&&!whatsappTab.closed)whatsappTab.location.href=whatsappUrl;
+  else window.location.href=whatsappUrl;
+  status.classList.add('success');
+  status.textContent='WhatsApp is opening with your consultation details. Please press Send. The website could not confirm that this request was saved, so please also send it on WhatsApp.';
+ }
  finally{submit.disabled=false;submit.innerHTML='Request appointment <span>↗</span>';}
 });
 
