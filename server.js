@@ -453,7 +453,7 @@ app.delete('/api/admin/consultations/:id', adminOnly, async (req, res, next) => 
 });
 function collectionConfig(kind) {
   if (kind === 'cases') return { key: 'cases', required: ['title', 'area', 'description'], fields: ['title', 'area', 'image', 'description', 'result', 'published'] };
-  if (kind === 'attorneys') return { key: 'attorneys', required: ['name', 'title', 'qualifications', 'bio'], fields: ['name', 'title', 'image', 'qualifications', 'bio', 'published'] };
+  if (kind === 'attorneys') return { key: 'attorneys', required: ['name', 'title', 'qualifications', 'bio'], fields: ['name', 'title', 'image', 'qualifications', 'bio', 'founder', 'achievements', 'published'] };
   if (kind === 'news') return { key: 'news', required: ['title', 'category', 'description'], fields: ['title', 'category', 'image', 'description', 'date', 'url', 'published'] };
   if (kind === 'faqs') return { key: 'faqs', required: ['question', 'answer'], fields: ['question', 'answer', 'published'] };
   return null;
@@ -462,7 +462,7 @@ app.post('/api/admin/:kind', adminOnly, async (req, res, next) => {
   try {
     const cfg = collectionConfig(req.params.kind); if (!cfg) return res.status(404).json({ error: 'Unknown collection.' });
     const item = {};
-    for (const field of cfg.fields) item[field] = field === 'published' ? req.body[field] !== false : cleanString(req.body[field], ['description','bio','qualifications','answer'].includes(field) ? 5000 : 500);
+    for (const field of cfg.fields) item[field] = ['published','founder'].includes(field) ? (field === 'published' ? req.body[field] !== false : req.body[field] === true) : cleanString(req.body[field], ['description','bio','qualifications','answer','achievements'].includes(field) ? 5000 : 500);
     if (cfg.required.some(f => !item[f])) return res.status(400).json({ error: 'Please fill in all required fields.' });
     if (req.params.kind === 'news' && item.url && !/^https:\/\//i.test(item.url)) return res.status(400).json({ error: 'Article links must begin with https://.' });
     item.id = crypto.randomUUID(); const data = await readData(); data[cfg.key].unshift(item); await writeData(data); res.status(201).json(item);

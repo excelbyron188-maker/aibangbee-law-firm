@@ -754,3 +754,24 @@ body.nav-open{overflow:hidden}
 .booking-confirmation-panel h2{font:500 clamp(28px,5vw,38px)/1.2 Georgia,serif;margin:0 0 14px}.booking-confirmation-panel p{line-height:1.75;color:#55534e}.booking-confirmation-reference{font-weight:700;color:#80612f!important;margin:16px 0 22px}.booking-confirmation-panel .button{margin:5px}
 .floating-whatsapp{position:fixed;right:22px;bottom:22px;z-index:1000;display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:999px;background:#176b48;color:#fff!important;text-decoration:none!important;font:600 13px/1.2 'DM Sans',Arial,sans-serif;box-shadow:0 8px 26px #071a2c35;transition:transform .2s,box-shadow .2s}.floating-whatsapp:hover{transform:translateY(-3px);box-shadow:0 12px 30px #071a2c45}.whatsapp-icon{display:grid;place-items:center;width:26px;height:26px;border:1.5px solid #fff;border-radius:50%;font-size:17px}
 @media(max-width:600px){.floating-whatsapp{right:14px;bottom:14px;padding:11px 14px}.booking-confirmation-panel{max-height:90vh;overflow:auto}}
+
+
+/* Founder spotlight: distinguished through hierarchy, not visual excess. */
+.attorney-grid{align-items:stretch}
+.attorney-card{position:relative;display:flex;flex-direction:column;min-width:0}
+.attorney-card-founder{grid-column:span 2;display:grid;grid-template-columns:minmax(220px,.82fr) minmax(0,1.18fr);border:1px solid #b99a64;background:#fffdfa;box-shadow:0 16px 42px rgba(42,34,22,.09);overflow:hidden}
+.attorney-card-founder .attorney-portrait{min-height:100%;background:#e5ded2}
+.attorney-card-founder .attorney-portrait img{height:100%;min-height:390px;max-height:520px;object-fit:cover;object-position:center top}
+.attorney-card-founder .attorney-card-body{padding:clamp(24px,3vw,38px);align-self:center}
+.founder-ribbon{position:absolute;z-index:2;top:16px;left:0;background:#9b773f;color:#fff;padding:9px 15px 9px 12px;font-size:9px;font-weight:700;letter-spacing:.16em}
+.founder-ribbon span{margin-right:7px}
+.founder-kicker{display:block;color:#9b773f;font-size:9px;font-weight:700;letter-spacing:.19em;margin-bottom:10px}
+.attorney-card-founder h3{font-size:clamp(27px,3vw,38px);margin:8px 0 10px}
+.attorney-card-founder .credentials{font-size:11px;line-height:1.8}
+.attorney-card-founder .attorney-card-body>p{font-size:13px;line-height:1.9;margin-top:17px}
+.attorney-achievements{border-top:1px solid #e7dfd4;margin-top:20px;padding-top:16px}
+.attorney-achievements h4{font:600 10px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8e6c38;margin:0 0 12px}
+.attorney-achievements ul{list-style:none;padding:0;margin:0;display:grid;gap:9px}
+.attorney-achievements li{position:relative;padding-left:18px;color:#655d52;font-size:11px;line-height:1.7}
+.attorney-achievements li:before{content:'✦';position:absolute;left:0;top:0;color:#a17b40}
+@media(max-width:760px){.attorney-card-founder{grid-column:1/-1;grid-template-columns:1fr}.attorney-card-founder .attorney-portrait img{height:300px;min-height:300px;max-height:360px}.attorney-grid{grid-template-columns:1fr}.attorney-card-founder .attorney-card-body{padding:24px}}
